@@ -1,0 +1,103 @@
+:root {
+  /* ── Brand — Deep indigo. Professional, trustworthy, premium. ── */
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;   /* PRIMARY */
+  --color-brand-600: #4f46e5;   /* PRIMARY HOVER */
+  --color-brand-700: #4338ca;   /* PRIMARY ACTIVE */
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+  --color-brand-950: #1e1b4b;
+
+  /* ── Neutral — Slate ── */
+  --color-neutral-0: #ffffff;
+  --color-neutral-25: #fcfcfd;
+  --color-neutral-50: #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-400: #94a3b8;
+  --color-neutral-500: #64748b;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1e293b;
+  --color-neutral-900: #0f172a;
+  --color-neutral-950: #020617;
+
+  /* ── Semantic ── */
+  --color-success-50: #f0fdf4;  --color-success-100: #dcfce7;
+  --color-success-500: #22c55e; --color-success-600: #16a34a; --color-success-700: #15803d;
+  --color-warning-50: #fffbeb;  --color-warning-100: #fef3c7;
+  --color-warning-500: #f59e0b; --color-warning-600: #d97706; --color-warning-700: #b45309;
+  --color-error-50: #fef2f2;    --color-error-100: #fee2e2;
+  --color-error-500: #ef4444;   --color-error-600: #dc2626;   --color-error-700: #b91c1c;
+  --color-info-50: #eff6ff;     --color-info-100: #dbeafe;
+  --color-info-500: #3b82f6;    --color-info-600: #2563eb;
+
+  /* ── Typography ── */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', Consolas, monospace;
+  --font-display: 'Plus Jakarta Sans', var(--font-sans);
+
+  --text-xs: 0.75rem;    --text-sm: 0.875rem;   --text-base: 1rem;
+  --text-lg: 1.125rem;   --text-xl: 1.25rem;    --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;  --text-4xl: 2.25rem;   --text-5xl: 3rem;
+
+  --leading-none: 1;      --leading-tight: 1.25;  --leading-snug: 1.375;
+  --leading-normal: 1.5;  --leading-relaxed: 1.625;
+
+  --font-regular: 400;  --font-medium: 500;
+  --font-semibold: 600;  --font-bold: 700;
+
+  /* ── Spacing (4px base) ── */
+  --space-0: 0;        --space-0-5: 0.125rem;  --space-1: 0.25rem;
+  --space-1-5: 0.375rem; --space-2: 0.5rem;    --space-3: 0.75rem;
+  --space-4: 1rem;     --space-5: 1.25rem;     --space-6: 1.5rem;
+  --space-8: 2rem;     --space-10: 2.5rem;     --space-12: 3rem;
+  --space-16: 4rem;    --space-20: 5rem;       --space-24: 6rem;
+
+  /* ── Border Radius ── */
+  --radius-sm: 0.25rem;  --radius-md: 0.5rem;   --radius-lg: 0.75rem;
+  --radius-xl: 1rem;     --radius-2xl: 1.5rem;  --radius-full: 9999px;
+
+  /* ── Shadows ── */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  /* ── Focus Ring ── */
+  --ring-width: 2px;  --ring-offset: 2px;  --ring-color: var(--color-brand-500);
+
+  /* ── Transitions ── */
+  --duration-fast: 100ms;   --duration-base: 200ms;
+  --duration-slow: 300ms;   --duration-slower: 500ms;
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ── Z-Index ── */
+  --z-dropdown: 10;  --z-sticky: 20;    --z-overlay: 30;
+  --z-modal: 40;     --z-toast: 50;     --z-command-palette: 60;  --z-tooltip: 70;
+
+  /* ── Layout ── */
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 64px;
+  --topbar-height: 56px;
+  --content-max-width: 1280px;
+  --modal-sm: 400px;   --modal-md: 560px;
+  --modal-lg: 720px;   --modal-xl: 960px;
+}
+
+[data-theme="dark"] {
+  --color-neutral-0: #0f172a;   --color-neutral-25: #131c30;
+  --color-neutral-50: #1e293b;  --color-neutral-100: #283548;
+  --color-neutral-200: #334155; --color-neutral-300: #475569;
+  --color-neutral-400: #64748b; --color-neutral-500: #94a3b8;
+  --color-neutral-600: #cbd5e1; --color-neutral-700: #e2e8f0;
+  --color-neutral-800: #f1f5f9; --color-neutral-900: #f8fafc;
+  --color-neutral-950: #ffffff;
+}

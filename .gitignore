@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+apps/web/.svelte-kit/
+apps/web/build/
+apps/api/target/
+packages/*/dist/
+
+# Capacitor native projects
+apps/web/ios/
+apps/web/android/
+
+# Environment
+.env
+.env.*
+!.env.example
+.env.local
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+
+# Misc
+*.tgz
+.turbo/
+
+# Docker
+flowdesk_pgdata/
+flowdesk_redis/
