@@ -9,25 +9,32 @@
 	const ui = getUi();
 	const auth = getAuth();
 
-	const navItems = [
-		{ label: 'Dashboard', icon: 'ph:house-bold', href: '/dashboard' },
-		{ label: 'Clients', icon: 'ph:users-bold', href: '/clients' },
-		{ label: 'Projects', icon: 'ph:folder-bold', href: '/projects' },
-		{ label: 'Tasks', icon: 'ph:kanban-bold', href: '/tasks' },
-		{ label: 'Time', icon: 'ph:clock-bold', href: '/time' },
-		{ label: 'Invoices', icon: 'ph:invoice-bold', href: '/invoices' },
-		{ label: 'Proposals', icon: 'ph:file-text-bold', href: '/proposals' },
-		{ label: 'Messages', icon: 'ph:chat-circle-bold', href: '/messages' },
-		{ label: 'Files', icon: 'ph:paperclip-bold', href: '/files' },
-		{ label: 'Bookings', icon: 'ph:calendar-bold', href: '/bookings' }
+	const isDemo = $derived($page.url.pathname.startsWith('/demo'));
+	const prefix = $derived(isDemo ? '/demo' : '');
+
+	const baseNavItems = [
+		{ label: 'Dashboard', icon: 'ph:house-bold', path: '/dashboard' },
+		{ label: 'Clients', icon: 'ph:users-bold', path: '/clients' },
+		{ label: 'Projects', icon: 'ph:folder-bold', path: '/projects' },
+		{ label: 'Tasks', icon: 'ph:kanban-bold', path: '/tasks' },
+		{ label: 'Time', icon: 'ph:clock-bold', path: '/time' },
+		{ label: 'Invoices', icon: 'ph:invoice-bold', path: '/invoices' },
+		{ label: 'Proposals', icon: 'ph:file-text-bold', path: '/proposals' },
+		{ label: 'Messages', icon: 'ph:chat-circle-bold', path: '/messages' },
+		{ label: 'Files', icon: 'ph:paperclip-bold', path: '/files' },
+		{ label: 'Bookings', icon: 'ph:calendar-bold', path: '/bookings' }
 	];
 
-	const bottomItems = [
-		{ label: 'Settings', icon: 'ph:gear-bold', href: '/settings' }
+	const navItems = $derived(baseNavItems.map(i => ({ ...i, href: prefix + i.path })));
+
+	const baseBottomItems = [
+		{ label: 'Settings', icon: 'ph:gear-bold', path: '/settings' }
 	];
+
+	const bottomItems = $derived(baseBottomItems.map(i => ({ ...i, href: prefix + i.path })));
 
 	function isActive(href: string, pathname: string): boolean {
-		if (href === '/dashboard') return pathname === '/dashboard';
+		if (href === prefix + '/dashboard') return pathname === prefix + '/dashboard';
 		return pathname.startsWith(href);
 	}
 </script>

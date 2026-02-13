@@ -3,6 +3,23 @@ import type { z } from 'zod';
 const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
 const API_VERSION = 'v1';
 
+let _demoMode = false;
+let _demoRequestFn: (<T>(method: string, path: string, body?: unknown) => ApiResult<T>) | null = null;
+
+export function enableDemoMode(requestFn: <T>(method: string, path: string, body?: unknown) => ApiResult<T>) {
+	_demoMode = true;
+	_demoRequestFn = requestFn;
+}
+
+export function disableDemoMode() {
+	_demoMode = false;
+	_demoRequestFn = null;
+}
+
+export function isDemoModeEnabled(): boolean {
+	return _demoMode;
+}
+
 type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiErrorDetail };
 
 export interface ApiErrorDetail {
@@ -111,10 +128,17 @@ async function refreshAccessToken(): Promise<boolean> {
 }
 
 // Typed API methods
+function dispatch<T>(method: string, path: string, body?: unknown): Promise<ApiResult<T>> {
+	if (_demoMode && _demoRequestFn) {
+		return Promise.resolve(_demoRequestFn<T>(method, path, body));
+	}
+	return request<T>(method, path, body);
+}
+
 export const api = {
-	get: <T>(path: string) => request<T>('GET', path),
-	post: <T>(path: string, body?: unknown) => request<T>('POST', path, body),
-	patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body),
-	put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body),
-	delete: <T>(path: string) => request<T>('DELETE', path)
+	get: <T>(path: string) => dispatch<T>('GET', path),
+	post: <T>(path: string, body?: unknown) => dispatch<T>('POST', path, body),
+	patch: <T>(path: string, body?: unknown) => dispatch<T>('PATCH', path, body),
+	put: <T>(path: string, body?: unknown) => dispatch<T>('PUT', path, body),
+	delete: <T>(path: string) => dispatch<T>('DELETE', path)
 };
