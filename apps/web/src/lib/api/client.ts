@@ -1,72 +1,120 @@
-const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
+import type { z } from 'zod';
 
-interface RequestOptions extends RequestInit {
-	params?: Record<string, string>;
+const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
+const API_VERSION = 'v1';
+
+type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiErrorDetail };
+
+export interface ApiErrorDetail {
+	code: string;
+	message: string;
+	details?: Record<string, string[]>;
+	request_id: string;
 }
 
-class ApiClient {
-	private baseUrl: string;
+let accessToken: string | null = null;
 
-	constructor(baseUrl: string) {
-		this.baseUrl = baseUrl;
+export function setAccessToken(token: string | null) {
+	accessToken = token;
+}
+
+export function getAccessToken(): string | null {
+	return accessToken;
+}
+
+async function request<T>(
+	method: string,
+	path: string,
+	body?: unknown,
+	options?: { headers?: Record<string, string> }
+): Promise<ApiResult<T>> {
+	const url = `${API_BASE}/api/${API_VERSION}${path}`;
+
+	const headers: Record<string, string> = {
+		'Content-Type': 'application/json',
+		...options?.headers
+	};
+
+	if (accessToken) {
+		headers['Authorization'] = `Bearer ${accessToken}`;
 	}
 
-	private async request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-		const { params, ...fetchOptions } = options;
-
-		let url = `${this.baseUrl}${endpoint}`;
-		if (params) {
-			const searchParams = new URLSearchParams(params);
-			url += `?${searchParams.toString()}`;
-		}
-
-		const response = await fetch(url, {
-			...fetchOptions,
-			headers: {
-				'Content-Type': 'application/json',
-				...fetchOptions.headers
-			},
+	try {
+		const res = await fetch(url, {
+			method,
+			headers,
+			body: body ? JSON.stringify(body) : undefined,
 			credentials: 'include'
 		});
 
-		if (!response.ok) {
-			const error = await response.json().catch(() => ({ message: response.statusText }));
-			throw new ApiError(response.status, error.message ?? 'Request failed');
+		if (res.status === 204) {
+			return { ok: true, data: undefined as T };
 		}
 
-		if (response.status === 204) return undefined as T;
-		return response.json();
-	}
+		const json = await res.json();
 
-	get<T>(endpoint: string, options?: RequestOptions) {
-		return this.request<T>(endpoint, { ...options, method: 'GET' });
-	}
+		if (!res.ok) {
+			// Auto-refresh on 401
+			if (res.status === 401 && accessToken) {
+				const refreshResult = await refreshAccessToken();
+				if (refreshResult) {
+					// Retry original request
+					headers['Authorization'] = `Bearer ${accessToken}`;
+					const retry = await fetch(url, {
+						method,
+						headers,
+						body: body ? JSON.stringify(body) : undefined,
+						credentials: 'include'
+					});
+					if (retry.ok) {
+						if (retry.status === 204) return { ok: true, data: undefined as T };
+						return { ok: true, data: await retry.json() };
+					}
+				}
+				// Refresh failed — force login
+				if (typeof window !== 'undefined') {
+					window.location.href = '/login';
+				}
+			}
 
-	post<T>(endpoint: string, body?: unknown, options?: RequestOptions) {
-		return this.request<T>(endpoint, { ...options, method: 'POST', body: JSON.stringify(body) });
-	}
+			return { ok: false, error: json.error };
+		}
 
-	put<T>(endpoint: string, body?: unknown, options?: RequestOptions) {
-		return this.request<T>(endpoint, { ...options, method: 'PUT', body: JSON.stringify(body) });
-	}
-
-	patch<T>(endpoint: string, body?: unknown, options?: RequestOptions) {
-		return this.request<T>(endpoint, { ...options, method: 'PATCH', body: JSON.stringify(body) });
-	}
-
-	delete<T>(endpoint: string, options?: RequestOptions) {
-		return this.request<T>(endpoint, { ...options, method: 'DELETE' });
+		return { ok: true, data: json as T };
+	} catch (e) {
+		return {
+			ok: false,
+			error: {
+				code: 'NETWORK_ERROR',
+				message: 'Unable to reach the server',
+				request_id: 'local'
+			}
+		};
 	}
 }
 
-export class ApiError extends Error {
-	status: number;
-
-	constructor(status: number, message: string) {
-		super(message);
-		this.status = status;
-		this.name = 'ApiError';
+async function refreshAccessToken(): Promise<boolean> {
+	try {
+		const res = await fetch(`${API_BASE}/api/${API_VERSION}/auth/refresh`, {
+			method: 'POST',
+			credentials: 'include'
+		});
+		if (res.ok) {
+			const data = await res.json();
+			accessToken = data.access_token;
+			return true;
+		}
+		return false;
+	} catch {
+		return false;
 	}
 }
 
-export const api = new ApiClient(API_BASE);
+// Typed API methods
+export const api = {
+	get: <T>(path: string) => request<T>('GET', path),
+	post: <T>(path: string, body?: unknown) => request<T>('POST', path, body),
+	patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body),
+	put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body),
+	delete: <T>(path: string) => request<T>('DELETE', path)
+};
